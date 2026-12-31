@@ -262,6 +262,14 @@ https://37svchm3qj8qn3o4lrz.traesite.cn
 
 TWA 加载的是线上 URL，所以**改前端功能不需要重新打包 APK**，用户重开应用即可拿到新版本。
 
+构建前需要 `android\twa\local.properties` 指向本机 SDK（该文件被 `.gitignore` 排除，换电脑必须重建）：
+
+```properties
+sdk.dir=C\:\\Users\\jiuqi\\.local\\share\\android-toolchain\\sdk
+```
+
+> Windows 路径需转义：反斜杠写成 `\\`，盘符后的冒号写成 `\:`。新电脑如果工具链装在别处，把路径换成实际位置即可。
+
 构建命令：
 
 ```powershell
