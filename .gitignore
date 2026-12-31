@@ -1,0 +1,42 @@
+# ---------- 依赖与构建产物 ----------
+node_modules/
+dist/
+dist-ssr/
+*.local
+.vite/
+
+# ---------- 敏感文件（绝不入仓库）----------
+# .env.local 内含 Supabase VAPID 私钥与 CRON_SECRET
+.env
+.env.*
+!.env.example
+# 安卓签名密钥与密码：泄露后他人可伪造本应用更新
+*.jks
+*.keystore
+keystore-password.txt
+
+# ---------- 安卓工程 ----------
+android/twa/.gradle/
+android/twa/build/
+android/twa/app/build/
+android/twa/local.properties
+android/twa/.idea/
+android/apk/
+
+# ---------- 临时与截图 ----------
+.screenshots/
+temp/
+tmp/
+*.tmp
+
+# ---------- 日志 ----------
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# ---------- 编辑器与系统 ----------
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

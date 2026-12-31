@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "cn.traesite.funds",
+      "sha256_cert_fingerprints": [
+        "27:8D:EC:6B:9B:1C:49:E4:F7:61:5D:49:1F:EC:EB:19:1F:5D:27:10:5F:91:5A:23:0D:62:60:4D:68:1D:E5:30"
+      ]
+    }
+  }
+]

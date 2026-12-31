@@ -1,0 +1,129 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, 'PingFang SC', 'Hiragino Sans GB',
+    'Microsoft YaHei', sans-serif;
+  background: #e8e9ec;
+  color: #1a1d1f;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* 数字等宽对齐 */
+.tnum {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* 隐藏滚动条 */
+.no-scrollbar::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* 记账弹层上滑 */
+@keyframes sheetIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* 轻提示 */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 账户详情从右侧滑入 */
+@keyframes detailIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+/* 行情数字：红涨绿跌，短暂高亮后恢复原样式，不改变布局宽度 */
+.quote-number {
+  display: inline-block;
+  border-radius: 4px;
+  padding: 0 2px;
+  margin: 0 -2px;
+}
+
+.quote-flash-up {
+  animation: quoteFlashUp 0.9s ease-out;
+}
+
+.quote-flash-down {
+  animation: quoteFlashDown 0.9s ease-out;
+}
+
+@keyframes quoteFlashUp {
+  0% {
+    color: #e8452c;
+    background-color: rgba(232, 69, 44, 0.18);
+    transform: translateY(2px);
+  }
+  35% {
+    color: #e8452c;
+    background-color: rgba(232, 69, 44, 0.1);
+    transform: translateY(0);
+  }
+  100% {
+    background-color: transparent;
+    transform: translateY(0);
+  }
+}
+
+@keyframes quoteFlashDown {
+  0% {
+    color: #20b984;
+    background-color: rgba(32, 185, 132, 0.18);
+    transform: translateY(-2px);
+  }
+  35% {
+    color: #20b984;
+    background-color: rgba(32, 185, 132, 0.1);
+    transform: translateY(0);
+  }
+  100% {
+    background-color: transparent;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quote-flash-up,
+  .quote-flash-down {
+    animation: none;
+  }
+}
