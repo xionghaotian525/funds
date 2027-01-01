@@ -5,8 +5,8 @@ import {
   transactions as seedTransactions,
   EXP_CATS,
   INC_CATS,
-  THIS_MONTH,
 } from './data/mock'
+import { thisMonth } from './data/calc'
 
 // 账本：一本账 = 一套账户 + 流水 + 分类；偏好（提醒、默认隐藏等）全局共享
 export interface BookMeta {
@@ -390,7 +390,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
   const [init] = useState(loadInitial)
   const [books, setBooks] = useState<BookMeta[]>(init.meta.books)
   const [currentId, setCurrentId] = useState(init.meta.currentId)
-  const [month, setMonth] = useState<string>(THIS_MONTH)
+  const [month, setMonth] = useState<string>(() => thisMonth())
 
   const [accounts, setAccounts] = useState<Account[]>(init.data.accounts)
   const [records, setRecords] = useState<Transaction[]>(init.data.records)
@@ -441,7 +441,7 @@ export function LedgerProvider({ children }: { children: ReactNode }) {
     setLastCat(d.lastCat)
     setCatAcc(d.catAcc)
     setCurrentId(id)
-    setMonth(THIS_MONTH)
+    setMonth(thisMonth())
   }
 
   const switchBook = (id: string) => {

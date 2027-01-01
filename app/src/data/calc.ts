@@ -181,6 +181,12 @@ export const sumOut = (list: Transaction[]) =>
   list.filter((r) => r.type === 'expense').reduce((s, r) => s + r.amount, 0)
 
 // ---------- 月份工具 ----------
+// 当前月份键（YYYY-MM）。必须实时计算，不能存成模块级常量，
+// 否则应用跨月后（尤其常驻后台再唤醒）会一直停在旧月份。
+export function thisMonth() {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+}
 export function monthShift(base: string, n: number) {
   const [y, m] = base.split('-').map(Number)
   const d = new Date(y, m - 1 + n, 1)

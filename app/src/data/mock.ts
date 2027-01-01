@@ -23,7 +23,6 @@ export const INC_CATS = [
 ]
 
 // 历史月份键（用于月份切换 / 柱状图）
-export const THIS_MONTH = '2026-12'
 
 // ---------- 流水 ----------
 export const transactions: Transaction[] = [

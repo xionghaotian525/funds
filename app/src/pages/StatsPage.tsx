@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { THIS_MONTH } from '../data/mock'
-import { nf, recsOf, sumIn, sumOut, monthCN, monthShift, monthShort } from '../data/calc'
+import { nf, recsOf, sumIn, sumOut, monthCN, monthShift, monthShort, thisMonth } from '../data/calc'
 import { useLedger } from '../store'
 
 const PALETTE = ['#2ED9A0', '#1FBF8C', '#0FA377', '#F5BE3D', '#E8452C', '#8B9299', '#5AD9D9', '#F070B8', '#7BD98A', '#C6CBD1']
@@ -10,7 +9,7 @@ const IN_PALETTE = ['#E8452C', '#EF5C43', '#F4795F', '#F5BE3D', '#C8901A', '#8B9
 
 export function StatsPage() {
   const { records, month, setMonth, currentBook } = useLedger()
-  const atMax = month >= THIS_MONTH
+  const atMax = month >= thisMonth()
   const [basis, setBasis] = useState<'expense' | 'income'>('expense')
 
   const list = recsOf(records, month)

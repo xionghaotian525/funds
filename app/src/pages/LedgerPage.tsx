@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { ChevronLeft, ChevronRight, Eye, EyeOff } from 'lucide-react'
-import { THIS_MONTH } from '../data/mock'
-import { nf, pretty, weekday, groupByDay, recsOf, sumIn, sumOut, monthCN, monthShift } from '../data/calc'
+import { nf, pretty, weekday, groupByDay, recsOf, sumIn, sumOut, monthCN, monthShift, thisMonth } from '../data/calc'
 import { RecordRow } from '../components/RecordRow'
 import { useLedger } from '../store'
 
@@ -22,7 +21,7 @@ export function LedgerPage({
   const out = sumOut(list)
   const balance = inc - out
   const groups = groupByDay(list)
-  const atMax = month >= THIS_MONTH
+  const atMax = month >= thisMonth()
 
   const fmt = (txt: string) => (hidden ? '＊'.repeat(4) : txt)
 
@@ -93,7 +92,7 @@ export function LedgerPage({
           <div className="w-[56px] h-[56px] rounded-full bg-[#F1F3F5] mx-auto mb-[14px]" />
           <div className="text-[14px] font-semibold mb-4">本月还没有记录</div>
           <button
-            onClick={() => onAddDay(month === THIS_MONTH ? undefined : month + '-01')}
+            onClick={() => onAddDay(month === thisMonth() ? undefined : month + '-01')}
             className="bg-green text-white text-[14px] font-semibold px-6 py-[10px] rounded-[10px]"
           >
             记第一笔
