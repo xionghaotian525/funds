@@ -21,7 +21,7 @@ import {
 import { CategoryIcon } from '../components/CategoryIcon'
 import { TradeSheet } from '../components/TradeSheet'
 import { QuoteNumber } from '../components/QuoteNumber'
-import { usePriceMap, useQuotes } from '../quotes'
+import { isQuoteToday, usePriceMap, useQuotes } from '../quotes'
 import type { TradeSide, Transaction } from '../types'
 
 // 账户详情（对齐原型 .detail / openAccDetail）；股票账户额外展示持仓与买卖记录
@@ -200,7 +200,9 @@ export function AccDetail({
                 const value = holdingMV(h, prices)
                 const hp = value - h.costTotal
                 const q = quotes[h.code]
-                const todayPl = q ? (q.price - q.prevClose) * h.shares : null
+                // 休市日行情停留在上一交易日，此时不显示「今日」盈亏
+                const todayPl =
+                  q && isQuoteToday(q) ? (q.price - q.prevClose) * h.shares : null
                 return (
                   <button
                     key={h.code}

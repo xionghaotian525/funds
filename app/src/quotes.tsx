@@ -15,6 +15,9 @@ export interface Quote {
   prevClose: number // 昨收，用来算当日涨跌
   name: string
   at: number // 抓取时间戳
+  // 行情所属交易日 yyyyMMdd。周末与节假日休市时，接口返回的是上一交易日的快照，
+  // 据此判断「今日盈亏」是否有效。
+  date?: string
 }
 type QuoteMap = Record<string, Quote>
 
@@ -34,6 +37,16 @@ export function isTradingTime(d = new Date()) {
   if (day === 0 || day === 6) return false
   const t = d.getHours() * 60 + d.getMinutes()
   return (t >= 9 * 60 + 30 && t <= 11 * 60 + 30) || (t >= 13 * 60 && t <= 15 * 60)
+}
+
+// 行情是否属于今天。休市日（周末、节假日）接口返回的是上一交易日快照，
+// 此时算出来的「今日盈亏」其实是上一交易日的涨跌，应当显示占位符。
+export function isQuoteToday(q: { date?: string }, d = new Date()) {
+  if (!q.date) return false
+  const y = d.getFullYear()
+  const m = String(d.getMonth() + 1).padStart(2, '0')
+  const day = String(d.getDate()).padStart(2, '0')
+  return q.date === `${y}${m}${day}`
 }
 
 function loadCache(): QuoteMap {
@@ -63,7 +76,15 @@ async function fetchQuotes(codes: string[]): Promise<QuoteMap> {
     const price = parseFloat(f[3])
     // 停牌或代码不存在时现价为 0，直接跳过
     if (!Number.isFinite(price) || price <= 0) continue
-    map[m[1]] = { price, prevClose: parseFloat(f[4]) || price, name: f[1] || '', at }
+    // f[30] 为行情时间 yyyyMMddHHmmss，取前 8 位作为交易日
+    const stamp = f[30] ?? ''
+    map[m[1]] = {
+      price,
+      prevClose: parseFloat(f[4]) || price,
+      name: f[1] || '',
+      at,
+      date: /^\d{8}/.test(stamp) ? stamp.slice(0, 8) : '',
+    }
   }
   return map
 }

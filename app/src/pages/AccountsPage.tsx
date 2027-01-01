@@ -14,7 +14,7 @@ import {
   netWorth as calcNetWorth,
 } from '../data/calc'
 import { useLedger } from '../store'
-import { usePriceMap, useQuotes } from '../quotes'
+import { isQuoteToday, usePriceMap, useQuotes } from '../quotes'
 import { QuoteNumber } from '../components/QuoteNumber'
 import type { AccountType } from '../types'
 
@@ -220,9 +220,13 @@ export function AccountsPage({
                     const val = holdingMV(h, prices)
                     const pl = val - h.costTotal
                     const plPct = h.costTotal > 0 ? (pl / h.costTotal) * 100 : null
-                    const todayPl = q ? (q.price - q.prevClose) * h.shares : null
+                    // 休市日行情停留在上一交易日，此时不显示「今日」盈亏
+                    const qToday = !!q && isQuoteToday(q)
+                    const todayPl = q && qToday ? (q.price - q.prevClose) * h.shares : null
                     const todayPct =
-                      q && q.prevClose > 0 ? ((q.price - q.prevClose) / q.prevClose) * 100 : null
+                      q && qToday && q.prevClose > 0
+                        ? ((q.price - q.prevClose) / q.prevClose) * 100
+                        : null
                     const pos = holdingsSum > 0 ? (val / holdingsSum) * 100 : null
                     const plCls = pl >= 0 ? 'text-red' : 'text-green-d'
                     const todayCls = (todayPl ?? 0) >= 0 ? 'text-red' : 'text-green-d'
@@ -295,7 +299,7 @@ export function AccountsPage({
                               value={todayPl ?? 0}
                               text={
                                 todayPl === null
-                                  ? '—'
+                                  ? '--'
                                   : hidden
                                     ? '＊＊＊＊'
                                     : `${todayPl >= 0 ? '+' : '-'}${nf(Math.abs(todayPl))}`
@@ -308,7 +312,7 @@ export function AccountsPage({
                               value={todayPl ?? 0}
                               text={
                                 todayPct === null
-                                  ? '—'
+                                  ? '--'
                                   : `${todayPct >= 0 ? '+' : '-'}${Math.abs(todayPct).toFixed(2)}%`
                               }
                               at={todayPct === null ? 0 : updatedAt}
