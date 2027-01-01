@@ -17,13 +17,22 @@ export function StatsPage() {
   const out = sumOut(list)
   const prevOut = sumOut(recsOf(records, monthShift(month, -1)))
 
-  // 近 12 个月（含所选月），每根柱子成对：收入 / 支出
-  const series = Array.from({ length: 12 }, (_, i) => {
-    const mk = monthShift(month, i - 11)
+  // 柱状图范围 =「近 12 个月」与「所选月份」的并集：
+  // 往历史翻时向左扩展，当前月始终留在图上，随时能点回来。
+  const nowMonth = thisMonth()
+  const from = month < monthShift(nowMonth, -11) ? month : monthShift(nowMonth, -11)
+  const to = month > nowMonth ? month : nowMonth
+  const series: { m: string; inc: number; out: number }[] = []
+  for (let mk = from; mk <= to; mk = monthShift(mk, 1)) {
     const mRecs = recsOf(records, mk)
-    return { m: mk, inc: sumIn(mRecs), out: sumOut(mRecs) }
-  })
+    series.push({ m: mk, inc: sumIn(mRecs), out: sumOut(mRecs) })
+  }
   const maxV = Math.max(...series.map((s) => Math.max(s.inc, s.out)), 1)
+  // 范围跨年时，1 月柱子要标出年份，否则两个「1月」分不清
+  const spansYears = from.slice(0, 4) !== to.slice(0, 4)
+  // 柱顶气泡用的短金额：上万折算成「1.2万」，避免撑破 32px 柱宽
+  const shortAmt = (n: number) =>
+    n >= 10000 ? `${(n / 10000).toFixed(1)}万` : String(Math.round(n))
 
   // 构成数据（支出 / 收入共用一套逻辑）
   const basisList = list.filter((r) => r.type === basis)
@@ -99,7 +108,7 @@ export function StatsPage() {
       {/* 近 12 个月收支 */}
       <div className="bg-white rounded-r px-[14px] pt-4 pb-3 mb-3">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-[14px] font-semibold">近 12 个月收支</h3>
+          <h3 className="text-[14px] font-semibold">月度收支</h3>
           <span className="flex items-center gap-[10px] text-[10.5px] text-ink-3">
             <span className="flex items-center gap-[4px]">
               <i className="w-[6px] h-[6px] rounded-full block" style={{ background: '#E8452C' }} />
@@ -123,10 +132,21 @@ export function StatsPage() {
                     barRefs.current[s.m] = el
                   }}
                   onClick={() => setMonth(s.m)}
-                  className="w-[32px] flex-none flex flex-col items-center gap-[6px]"
+                  className="relative w-[32px] flex-none flex flex-col items-center gap-[6px] pt-[26px]"
                   aria-label={`查看 ${monthCN(s.m)}`}
                   aria-current={on ? 'true' : undefined}
                 >
+                  {/* 选中柱顶部浮出该月收支，省得低头看下方明细 */}
+                  {on && (s.inc > 0 || s.out > 0) && (
+                    <span className="absolute top-0 left-1/2 -translate-x-1/2 flex flex-col items-center text-[8.5px] leading-[1.35] whitespace-nowrap pointer-events-none">
+                      {s.inc > 0 && (
+                        <span style={{ color: '#E8452C' }}>收 {shortAmt(s.inc)}</span>
+                      )}
+                      {s.out > 0 && (
+                        <span style={{ color: '#2ED9A0' }}>支 {shortAmt(s.out)}</span>
+                      )}
+                    </span>
+                  )}
                   <div className="flex items-end gap-[3px] h-[104px]">
                     <span
                       className="w-[13px] rounded-t-[3px] transition-colors"
@@ -144,11 +164,18 @@ export function StatsPage() {
                     />
                   </div>
                   <span
-                    className={`text-[10px] leading-[1.3] tnum ${
+                    className={`h-[26px] flex flex-col items-center justify-center text-[10px] leading-[1.3] tnum ${
                       on ? 'text-ink font-semibold' : 'text-ink-3'
                     }`}
                   >
-                    {monthShort(s.m)}
+                    {spansYears && s.m.slice(5) === '01' ? (
+                      <>
+                        <span className="text-[8px]">{s.m.slice(2, 4)}年</span>
+                        <span>1月</span>
+                      </>
+                    ) : (
+                      monthShort(s.m)
+                    )}
                   </span>
                 </button>
               )
